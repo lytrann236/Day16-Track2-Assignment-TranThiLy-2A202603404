@@ -36,10 +36,10 @@ DAY16_SMOKE {"status": "ok", "version": "v1", "model": "gemini-3.1-flash-lite", 
 Lệnh: `./aws/lab.sh logs` (CloudWatch log group `/ecs/day16-2a202603404`)
 
 ```text
-2026-11-30T16:14:46.175000+00:00 ecs/chatbot/7100b78621fb48ca973decbff9d2c430 INFO:     59.153.224.68:16375 - "GET /healthz HTTP/1.1" 200 OK
-2026-11-30T16:14:46.653000+00:00 ecs/chatbot/7100b78621fb48ca973decbff9d2c430 INFO:     59.153.224.68:9545 - "GET /version HTTP/1.1" 200 OK
+2026-11-30T16:14:46.175000+00:00 ecs/chatbot/7100b78621fb48ca973decbff9d2c430 INFO:     59.153.x.x:16375 - "GET /healthz HTTP/1.1" 200 OK
+2026-11-30T16:14:46.653000+00:00 ecs/chatbot/7100b78621fb48ca973decbff9d2c430 INFO:     59.153.x.x:9545 - "GET /version HTTP/1.1" 200 OK
 2026-11-30T16:14:50.964000+00:00 ecs/chatbot/7100b78621fb48ca973decbff9d2c430 INFO:     chat_ok request_id=8c089cd9df764e0badd35416f59849ab version=v1 latency_ms=3747 tool_calls=1
-2026-11-30T16:14:50.964000+00:00 ecs/chatbot/7100b78621fb48ca973decbff9d2c430 INFO:     59.153.224.68:2805 - "POST /chat HTTP/1.1" 200 OK
+2026-11-30T16:14:50.964000+00:00 ecs/chatbot/7100b78621fb48ca973decbff9d2c430 INFO:     59.153.x.x:2805 - "POST /chat HTTP/1.1" 200 OK
 ```
 
 - `request_id` trong log **khớp** với `DAY16_SMOKE`: `8c089cd9df764e0badd35416f59849ab`
@@ -49,7 +49,7 @@ Lệnh: `./aws/lab.sh logs` (CloudWatch log group `/ecs/day16-2a202603404`)
 
 - **Ai deploy:** IAM user `day16-admin` (profile CLI `day16`) chạy `./aws/lab.sh`. Script dùng CloudFormation tạo VPC, security group, ECR, ECS cluster, log group, IAM role, rồi build image trên máy em, push lên ECR và cập nhật stack với image digest.
 - **Danh tính lúc chạy (runtime):** ECS task execution role do stack tạo. Role này chỉ được kéo image từ ECR, ghi log vào đúng log group `/ecs/day16-2a202603404` và `secretsmanager:GetSecretValue` trên **đúng ARN** secret của lab. Task definition không gắn task role, nên code trong container không có quyền gọi AWS API.
-- **Đường request:** máy em (IP public `59.153.224.68`) → Internet → Internet Gateway của VPC lab → public IP của task Fargate (`AssignPublicIp: ENABLED`), cổng 8080. Security group chỉ cho phép TCP 8080 từ `STUDENT_CIDR = <IP của em>/32`, các IP khác bị chặn. Không có load balancer.
+- **Đường request:** máy em (IP public `59.153.x.x`) → Internet → Internet Gateway của VPC lab → public IP của task Fargate (`AssignPublicIp: ENABLED`), cổng 8080. Security group chỉ cho phép TCP 8080 từ `STUDENT_CIDR = <IP của em>/32`, các IP khác bị chặn. Không có load balancer.
 - **Key LLM:** lưu trong AWS Secrets Manager, tên `day16/day16-2a202603404/llm-api-key/gemini` (cùng account và Region). Khi task khởi động, ECS dùng execution role đọc secret theo ARN và inject vào biến môi trường `LLM_API_KEY` qua trường `Secrets` của task definition. Key không nằm trong image, trong repo hay trong log.
 
 ## Dọn tài nguyên
